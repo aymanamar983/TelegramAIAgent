@@ -1,0 +1,196 @@
+{
+  "name": "TelegramBot",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "117dee52-5d5c-4f19-bf7b-d2a392cb014d",
+              "name": "logText",
+              "value": "=Debug this error log. Give:\nRoot cause, Fix steps, Code/settings change, Verification checklist.\n\nLog:\n{{$json.logText}}\n",
+              "type": "string"
+            },
+            {
+              "id": "a482f236-57fa-45f5-a2aa-20d4744c58f3",
+              "name": "chatInput",
+              "value": "=You are a senior Unity/Unreal debugging assistant.  Return in this format: Root cause: Fix steps: Code/settings change: Verification checklist:  Log: {{$json.logText}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        544,
+        0
+      ],
+      "id": "22144d40-6ce8-4b2a-b062-885fe3e2efe0",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        832,
+        0
+      ],
+      "id": "be584e1a-0d6e-4e7c-b3a4-b0f2f9af6c40",
+      "name": "Basic LLM Chain",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "model": "google/gemma-3n-e2b-it:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        832,
+        208
+      ],
+      "id": "64e3765f-7999-4932-9f54-672b06f38d91",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "7XdS731qGRSt5OYn",
+          "name": "OpenRouter account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        64,
+        0
+      ],
+      "id": "8b42e142-51e4-48ea-96a9-a86b953c89cd",
+      "name": "Telegram Trigger",
+      "webhookId": "3f33221d-c3eb-421b-ad22-268e04d8e491",
+      "credentials": {
+        "telegramApi": {
+          "id": "sRZ0NJvfocBAQ3Tq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "=={{$node[\"Telegram Trigger\"].json.message.chat.id}}\n",
+        "text": "=={{$node[\"Basic LLM Chain\"].json.text}}\n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1184,
+        0
+      ],
+      "id": "ad63a687-2ebe-4270-bf05-70a304b97f19",
+      "name": "Send a text message",
+      "webhookId": "6f0ce820-63c6-4d1c-8182-d0851561bf44",
+      "retryOnFail": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "sRZ0NJvfocBAQ3Tq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        288,
+        0
+      ],
+      "id": "abe1c4f9-763a-460d-a5af-cadf4833aa9f",
+      "name": "Wait",
+      "webhookId": "387e7e25-8049-4b8f-9786-55bd5941dd8c"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "fbefa41d-587b-4e55-b7c0-e9f99268cc5a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "61b745a0ae4909922dfc79ce2d778ba5cb19337d6a223e2db9d053634c583e17"
+  },
+  "id": "gm4j02oq7H4EydDjElNrY",
+  "tags": []
+}
